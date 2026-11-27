@@ -1,0 +1,16 @@
+{
+  "name": "Tủ Mỹ Phẩm",
+  "short_name": "Tủ Mỹ Phẩm",
+  "description": "Ghi lại mỹ phẩm đã mua, ngày mở nắp và hạn dùng.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7f9",
+  "theme_color": "#8a1c4a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
