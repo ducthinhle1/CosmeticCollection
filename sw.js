@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa index.html để máy người dùng tải bản mới.
-const CACHE = 'tu-my-pham-v2';
+const CACHE = 'tu-my-pham-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,6 +17,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Chỉ lưu file của app và font; dữ liệu/ảnh từ Open Beauty Facts luôn lấy trực tiếp.
+  if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res;
