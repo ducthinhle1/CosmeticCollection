@@ -1,5 +1,5 @@
 // Đổi số phiên bản mỗi khi sửa index.html để máy người dùng tải bản mới.
-const CACHE = 'tu-my-pham-v4';
+const CACHE = 'tu-my-pham-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

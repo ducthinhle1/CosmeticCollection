@@ -102,18 +102,6 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800;text
 .btn.del{color:var(--bad)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;display:none;gap:14px;align-items:center;z-index:10;max-width:92vw}
 .toast.on{display:flex}.toast button{background:none;border:0;color:light-dark(#ffb6cc,#c4527a);font-weight:700;cursor:pointer;min-height:36px}
-.sbar{display:flex;gap:8px}.sbar input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card);font-size:16px}
-.sacts{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}.sacts .btn{flex:1 1 140px}
-.scan{margin-bottom:14px}.cam{position:relative;overflow:hidden;border-radius:16px;background:#000}
-.cam video{width:100%;height:240px;object-fit:cover;display:block}
-.aim{position:absolute;left:12%;right:12%;top:calc(50% - 40px);height:80px;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.3);pointer-events:none}
-.scan .hint{margin:8px 0}
-.sh{font-size:14px;font-weight:700;margin:16px 0 8px;color:var(--mute)}
-.res{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;cursor:pointer;min-height:64px}
-.res:hover{border-color:var(--rose)}.res .thumb{width:52px;height:52px;font-size:18px;background:#fff}
-.res .thumb img{object-fit:contain}.res b{display:block;line-height:1.3}.res span{font-size:13px;color:var(--mute)}
-.smsg{padding:14px;border-radius:14px;background:var(--blush);font-size:15px}
-.smsg button{margin-top:8px}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat:last-child{grid-column:1/-1}.f{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:7em minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s,border-color .15s}.card:active{transform:scale(.98)}}
 </style>
@@ -180,21 +168,6 @@ h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0;font-weight:800;text
   <div class="acts"><button class="btn" id="bCopy">Sao chép</button><span style="display:flex;gap:10px"><button class="btn" id="bClose">Đóng</button><button class="btn pri" id="bImport">Nhập</button></span></div>
 </div></div>
 
-<div class="ov" id="sov"><div class="sheet">
-  <h2>Thêm món mới</h2>
-  <form class="sbar" id="sForm"><input type="search" id="sQ" placeholder="Tên sản phẩm hoặc thương hiệu…" enterkeyhint="search" autocomplete="off" aria-label="Tìm sản phẩm"><button class="btn pri">Tìm</button></form>
-  <div class="sacts"><button type="button" class="btn" id="sScan">Quét mã vạch</button><button type="button" class="btn" id="sManual">Tự nhập</button></div>
-  <div class="scan" id="scan" hidden>
-    <div class="cam"><video id="sVideo" playsinline muted autoplay></video><div class="aim"></div></div>
-    <p class="hint" id="scanMsg">Đưa mã vạch trên hộp vào khung trắng.</p>
-    <div class="sbar"><input id="sCode" inputmode="numeric" placeholder="Hoặc gõ dãy số dưới mã vạch" aria-label="Mã vạch"><button type="button" class="btn" id="sCodeGo">Tra</button></div>
-    <button type="button" class="link" id="sScanStop">Tắt camera</button>
-  </div>
-  <div id="sRes"></div>
-  <p class="hint">Dữ liệu sản phẩm lấy từ <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Beauty Facts</a>, một cơ sở dữ liệu mỹ phẩm mở. Nước hoa và skincare có khá nhiều, đồ trang điểm còn thiếu. Không thấy thì bấm “Tự nhập”.</p>
-  <div class="acts"><button type="button" class="btn" id="sClose">Đóng</button></div>
-</div></div>
-
 <div class="toast" id="toast"><span id="tMsg"></span><button id="tUndo">Hoàn tác</button></div>
 
 <script>
@@ -207,7 +180,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let items=LS.get('mtc_local')||LS.get('mtc_cache')||[];
-let formBarcode='', filter='all', editing=null, formStatus='using', formFit='', formPhoto='', lastDeleted=null, tTimer;
+let filter='all', editing=null, formStatus='using', formFit='', formPhoto='', lastDeleted=null, tTimer;
 
 $('cat').innerHTML='<option value="">Tất cả loại</option>'+CATS.map(c=>`<option>${esc(c)}</option>`).join('');
 $('fCat').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
@@ -281,9 +254,8 @@ function remove(id){
 function setMode(){$('mode').textContent='📱 Dữ liệu lưu ngay trên máy này. Thỉnh thoảng tải file sao lưu nhé.'}
 
 function seg(el,map,val,set){el.innerHTML=Object.entries(map).map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${k===val}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);for(const x of el.children)x.setAttribute('aria-pressed',x===b)}}
-function openForm(it,pre){
-  editing=it||null;const v=it||{cat:CATS[0],status:'using',cur:LS.get('mtc_cur')||'USD',bought:iso(new Date()),...(pre||{})};
-  formBarcode=v.barcode||'';
+function openForm(it){
+  editing=it||null;const v=it||{cat:CATS[0],status:'using',cur:LS.get('mtc_cur')||'USD',bought:iso(new Date())};
   $('fTitle').textContent=it?'Sửa món':'Thêm món mới';
   $('fName').value=v.name||'';$('fBrand').value=v.brand||'';$('fCat').value=v.cat||CATS[0];
   $('fPrice').value=v.price??'';$('fCur').value=v.cur||'USD';$('fBought').value=v.bought||'';$('fStore').value=v.store||'';
@@ -302,7 +274,7 @@ $('form').addEventListener('submit',e=>{
   const it={id:editing?editing.id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:editing?.created||new Date().toISOString(),
     name,brand:$('fBrand').value.trim(),cat:$('fCat').value,status:formStatus,price:$('fPrice').value===''?null:+$('fPrice').value,cur:$('fCur').value,
     bought:$('fBought').value,store:$('fStore').value.trim(),opened:$('fOpened').value,pao:$('fPao').value,exp:$('fExp').value,
-    fit:formFit,rebuy:$('fRebuy').checked,note:$('fNote').value.trim(),photo:formPhoto,barcode:formBarcode};
+    fit:formFit,rebuy:$('fRebuy').checked,note:$('fNote').value.trim(),photo:formPhoto};
   LS.set('mtc_cur',it.cur);closeForm();save(it);toast(editing?'Đã lưu thay đổi':'Đã thêm “'+name+'”');
 });
 $('fCancel').onclick=closeForm;
@@ -319,11 +291,11 @@ $('tUndo').onclick=()=>{if(lastDeleted){save(lastDeleted);lastDeleted=null}$('to
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-id]');if(c&&!e.target.closest('.sheet')){const it=items.find(x=>x.id===c.dataset.id);if(it)openForm(it);return}
   const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;render();return}
-  if(e.target.closest('[data-add]'))openSearch();
-  if(e.target.classList.contains('ov')){if(e.target.id==='sov')stopScan();e.target.classList.remove('on')}
+  if(e.target.closest('[data-add]'))openForm();
+  if(e.target.classList.contains('ov'))e.target.classList.remove('on');
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopScan();for(const o of document.querySelectorAll('.ov'))o.classList.remove('on')}});
-$('addBtn').onclick=()=>openSearch();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const o of document.querySelectorAll('.ov'))o.classList.remove('on')});
+$('addBtn').onclick=()=>openForm();
 for(const id of['q','cat','sort'])$(id).addEventListener('input',render);
 $('backupBtn').onclick=()=>{$('bText').value=JSON.stringify(items.map(i=>({...i,photo:''})));$('bov').classList.add('on')};
 $('bClose').onclick=()=>$('bov').classList.remove('on');
@@ -340,139 +312,6 @@ $('bImport').onclick=async()=>{
   let n=0;for(const r of arr){if(r&&typeof r==='object'&&r.id&&r.name){const it={...r,id:String(r.id),name:String(r.name)};const old=items.find(x=>x.id===it.id);if(old&&!it.photo)it.photo=old.photo||'';await save(it);n++}}
   $('bov').classList.remove('on');toast('Đã nhập '+n+' món');
 };
-
-/* ---------- Tìm sản phẩm (Open Beauty Facts) ---------- */
-const OBF='https://world.openbeautyfacts.org';
-const FIELDS='code,product_name,brands,image_front_small_url,categories_tags,periods_after_opening,quantity';
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let sResults=[],sCache={},lastHit=0,sToken=0;
-const CAT_RULES=[
-  ['Nước hoa',/perfume|parfum|fragrance|eau-de|eau de|cologne|toilette|body-mist|brume/],
-  ['Chống nắng',/sun|spf|solaire/],
-  ['Son môi',/lip|lèvre|levre|rouge-a|gloss|lipstick/],
-  ['Nền & che khuyết điểm',/foundation|fond-de-teint|fond de teint|concealer|correcteur|anticernes|enlumineur|primer|powder|poudre|bb-cream|cc-cream|tinted/],
-  ['Mắt',/mascara|eye|yeux|liner|brow|sourcil|lash|cils/],
-  ['Má & tạo khối',/blush|bronz|highlight|contour|cheek|joues/],
-  ['Tóc',/hair|shampoo|conditioner|cheveux|shampoing/],
-  ['Body',/body|shower|douche|soap|savon|deodorant|déodorant|hand-cream|lotion corps/],
-  ['Skincare',/face|visage|serum|sérum|cream|crème|creme|toner|tonique|cleanser|nettoyant|moistur|hydrat|skin|peau|mask|masque|acid|essence/]
-];
-function guessCat(tags,name){const t=((tags||[]).join(' ')+' '+name).toLowerCase();for(const [c,re] of CAT_RULES)if(re.test(t))return c;return 'Khác'}
-function norm(p){
-  const name=String(p.product_name||'').replace(/\s{2,}/g,' ').trim();
-  const brand=String(p.brands||'').split(',')[0].trim();
-  const m=String(p.periods_after_opening||'').match(/\d+/),pao=m&&PAO.includes(+m[0])?m[0]:'';
-  const img=typeof p.image_front_small_url==='string'&&p.image_front_small_url.startsWith('https://')?p.image_front_small_url:'';
-  return{src:'obf',code:String(p.code||''),name,brand,cat:guessCat(p.categories_tags,name),pao,img,qty:String(p.quantity||'')};
-}
-function localMatches(q){
-  const words=q.toLowerCase().split(/\s+/).filter(Boolean),seen=new Set(),out=[];
-  for(const i of [...items].sort((a,b)=>(b.bought||'').localeCompare(a.bought||''))){
-    const hay=[i.name,i.brand,i.barcode].join(' ').toLowerCase();
-    if(!words.every(w=>hay.includes(w)))continue;
-    const k=(i.name+'|'+i.brand).toLowerCase();if(seen.has(k))continue;seen.add(k);out.push({src:'local',from:i});
-  }
-  return out.slice(0,5);
-}
-function openSearch(){
-  $('sQ').value='';$('sRes').innerHTML='';$('scan').hidden=true;
-  $('sov').classList.add('on');setTimeout(()=>$('sQ').focus(),50);
-}
-function resRow(r,k){
-  if(r.src==='local'){const i=r.from,ph=typeof i.photo==='string'&&i.photo.startsWith('data:image/')?`<img alt="" src="${esc(i.photo)}">`:esc((i.brand||i.name||'?').charAt(0).toUpperCase());
-    return `<button class="res" data-k="${k}"><div class="thumb">${ph}</div><div><b>${esc(i.name)}</b><span>${esc([i.brand,i.price?money(i.price,i.cur):'',i.bought?'lần trước mua '+fd(pd(i.bought)):''].filter(Boolean).join(' · '))}</span></div></button>`}
-  const ph=r.img?`<img alt="" loading="lazy" src="${esc(r.img)}">`:esc((r.brand||r.name||'?').charAt(0).toUpperCase());
-  return `<button class="res" data-k="${k}"><div class="thumb">${ph}</div><div><b>${esc(r.name)}</b><span>${esc([r.brand,r.qty,r.cat].filter(Boolean).join(' · '))}</span></div></button>`;
-}
-function showResults(local,remote,state){
-  sResults=[...local,...remote];let h='',k=0;
-  if(local.length)h+=`<div class="sh">Trong tủ của em (mua lại)</div>`+local.map(r=>resRow(r,k++)).join('');
-  if(state==='loading')h+=`<div class="sh">Open Beauty Facts</div><div class="smsg">Đang tìm…</div>`;
-  else if(state==='error')h+=`<div class="sh">Open Beauty Facts</div><div class="smsg">Không tìm được lúc này (mất mạng hoặc tìm quá nhanh). Đợi vài giây rồi thử lại nhé.</div>`;
-  else if(remote.length)h+=`<div class="sh">Open Beauty Facts · ${remote.length} kết quả</div>`+remote.map(r=>resRow(r,k++)).join('');
-  else if(state==='done')h+=`<div class="sh">Open Beauty Facts</div><div class="smsg">Không thấy sản phẩm nào. Thử gõ ngắn hơn (vd. chỉ tên dòng sản phẩm), quét mã vạch, hoặc <button type="button" class="link" data-manual>tự nhập</button>.</div>`;
-  $('sRes').innerHTML=h;
-}
-async function obf(url){
-  const wait=lastHit+6500-Date.now();if(wait>0)await sleep(wait);   // Open Beauty Facts giới hạn ~10 lượt tìm/phút
-  lastHit=Date.now();const r=await fetch(url);if(!r.ok)throw new Error('http '+r.status);return r.json();
-}
-async function search(q){
-  q=q.trim();if(!q)return;const my=++sToken,local=localMatches(q),key=q.toLowerCase();
-  if(sCache[key])return showResults(local,sCache[key],'done');
-  showResults(local,[],'loading');
-  try{
-    const j=await obf(OBF+'/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=24&fields='+FIELDS);
-    const list=(j.products||[]).map(norm).filter(r=>r.name);sCache[key]=list;
-    if(my===sToken)showResults(local,list,'done');
-  }catch(e){if(my===sToken)showResults(local,[],'error')}
-}
-async function lookup(code){
-  code=String(code).replace(/\D/g,'');if(!code)return;
-  $('sQ').value=code;const my=++sToken;
-  const own=items.filter(i=>i.barcode===code);
-  if(own.length)return showResults([{src:'local',from:own[0]}],[],'');
-  showResults([],[],'loading');
-  try{
-    const j=await obf(OBF+'/api/v2/product/'+code+'.json?fields='+FIELDS);if(my!==sToken)return;
-    if(j.status===1&&j.product&&j.product.product_name){showResults([],[norm({...j.product,code})],'');}
-    else{sResults=[];$('sRes').innerHTML=`<div class="smsg">Mã <b>${esc(code)}</b> chưa có trong cơ sở dữ liệu.<br><button type="button" class="btn pri" data-manual="${esc(code)}">Tự nhập món này</button></div>`}
-  }catch(e){if(my===sToken)showResults([],[],'error')}
-}
-async function imgToData(url){
-  const b=await (await fetch(url)).blob(),u=URL.createObjectURL(b);
-  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
-    const s=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)}
-  finally{URL.revokeObjectURL(u)}
-}
-function pick(r){
-  stopScan();$('sov').classList.remove('on');
-  if(r.src==='local'){const i=r.from;
-    openForm(null,{name:i.name,brand:i.brand,cat:i.cat,pao:i.pao,photo:i.photo,barcode:i.barcode,price:i.price,cur:i.cur,store:i.store,fit:i.fit,rebuy:i.rebuy,status:'new'});return}
-  openForm(null,{name:r.name,brand:r.brand,cat:CATS.includes(r.cat)?r.cat:'Khác',pao:r.pao,barcode:r.code,status:'new'});
-  if(r.img){const want=r.name;imgToData(r.img).then(d=>{if($('ov').classList.contains('on')&&!editing&&$('fName').value===want&&!formPhoto){formPhoto=d;showPhoto()}}).catch(()=>{})}
-}
-$('sForm').addEventListener('submit',e=>{e.preventDefault();stopScan();search($('sQ').value)});
-$('sRes').addEventListener('click',e=>{
-  const m=e.target.closest('[data-manual]');if(m){stopScan();$('sov').classList.remove('on');openForm(null,m.dataset.manual?{barcode:m.dataset.manual}:{name:$('sQ').value.trim()});return}
-  const b=e.target.closest('[data-k]');if(b&&sResults[+b.dataset.k])pick(sResults[+b.dataset.k]);
-});
-$('sManual').onclick=()=>{stopScan();$('sov').classList.remove('on');openForm(null,{name:$('sQ').value.trim()})};
-$('sClose').onclick=()=>{stopScan();$('sov').classList.remove('on')};
-
-/* ---------- Quét mã vạch ---------- */
-let stream=null,scanTimer=null,zx=null,zxLoad=null;
-const loadZX=()=>zxLoad||(zxLoad=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/zxing-0.21.3.min.js';sc.onload=ok;sc.onerror=()=>{zxLoad=null;no()};document.head.appendChild(sc)}));
-function onCode(code){stopScan();if(navigator.vibrate)navigator.vibrate(60);lookup(code)}
-async function startScan(){
-  $('scan').hidden=false;$('scanMsg').textContent='Đang mở camera…';const v=$('sVideo');
-  try{
-    let native=false;
-    if('BarcodeDetector' in window){try{native=(await BarcodeDetector.getSupportedFormats()).includes('ean_13')}catch(e){}}
-    if(native){
-      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-      v.srcObject=stream;await v.play();
-      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128']});
-      scanTimer=setInterval(async()=>{try{const c=await det.detect(v);if(c[0])onCode(c[0].rawValue)}catch(e){}},300);
-    }else{
-      await loadZX();zx=new ZXing.BrowserMultiFormatReader();
-      await zx.decodeFromConstraints({video:{facingMode:{ideal:'environment'}},audio:false},v,res=>{if(res)onCode(res.getText())});
-    }
-    $('scanMsg').textContent='Đưa mã vạch trên hộp vào khung trắng.';
-  }catch(e){stopScan(true);$('scanMsg').textContent='Không mở được camera. Hãy cho phép dùng camera, hoặc gõ dãy số dưới mã vạch.'}
-}
-function stopScan(keepPanel){
-  clearInterval(scanTimer);scanTimer=null;
-  if(zx){try{zx.reset()}catch(e){}zx=null}
-  if(stream){for(const t of stream.getTracks())t.stop();stream=null}
-  const v=$('sVideo');if(v.srcObject){for(const t of v.srcObject.getTracks?.()||[])t.stop();v.srcObject=null}
-  if(!keepPanel)$('scan').hidden=true;
-}
-$('sScan').onclick=()=>{$('sCode').value='';startScan()};
-$('sScanStop').onclick=()=>stopScan();
-$('sCodeGo').onclick=()=>{stopScan();lookup($('sCode').value)};
-$('sCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();stopScan();lookup($('sCode').value)}});
 
 render();setMode();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
